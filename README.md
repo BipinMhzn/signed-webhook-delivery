@@ -90,8 +90,10 @@ the published signature vector.
 **Retry policy.** Timeouts, connection errors and 5xx are transient: retry.
 429 means "not now": retry, honouring `Retry-After` (capped at 60s). Every
 other 4xx (401, 404, 422...) means the request itself is wrong: fail
-immediately, an identical retry cannot succeed. Up to 4 attempts, waiting
-1s → 5s → 25s between them (all configurable).
+immediately, an identical retry cannot succeed. Up to 5 attempts. Each retry
+waits longer for the client's answer (5s → 6s → 10s → 15s → 15s), so a slow
+but working client can still be reached. Between attempts there is a 1-second
+pause, or the client's `Retry-After` when it sent one (all configurable).
 
 **No duplicates.** Every event carries a unique `event_id` in its payload, so
 the client ignores any copy it already received — which matters, because
@@ -137,11 +139,17 @@ attempts exist.
 - Feature: the interactive command flows — scenario choice, validated ID
   and count, URL building, and that a duplicate event ID dispatches nothing.
 
-**End-to-end against the real endpoint:** all four scenarios with 5 events
-each, verified in the delivery log: flaky events deliver on the third
-attempt, fail events exhaust the budget and record `HTTP 503`, slow events
-fail with 5-second timeouts and the endpoint's rate-limit refusals (429),
-and every request arrives signature-valid.
+**End-to-end against the real test endpoint:** 30 events across the four
+scenarios, verified in the delivery log (93 attempts in total):
+
+| Scenario | Events | Outcome |
+| --- | --- | --- |
+| hook | 10 | delivered on the first attempt |
+| flaky | 5 | delivered on the third attempt |
+| fail | 5 | failed after 5 attempts, recorded as `HTTP 503` |
+| slow | 10 | delivered in 4–5 attempts, after the 5s and 6s timeouts and any rate-limit 429s |
+
+Every request arrived signature-valid.
 
 ## What isn't done, and what I'd do next
 
