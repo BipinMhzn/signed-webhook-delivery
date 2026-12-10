@@ -12,7 +12,7 @@ What it gave me:
 The `choice()` and `ask()` implementation, with re-asking validation for the count and the endpoint ID.
 
 What I kept, changed or threw away, and why:
-Kept the implementation, changed the wording (my "What is your Drimify user ID?" question), and later flattened the per-scenario intervals to 1 second once my live runs proved the extra seconds unnecessary.
+Kept the implementation, changed the wording (my "What is your test endpoint ID?" question), and later flattened the per-scenario intervals to 1 second once my live runs proved the extra seconds unnecessary.
 
 ### 2.
 What I asked:

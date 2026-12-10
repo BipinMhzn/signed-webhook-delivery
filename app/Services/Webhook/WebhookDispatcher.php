@@ -35,9 +35,9 @@ readonly class WebhookDispatcher
     {
         $body = json_encode($event->payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 
-        $maxAttempts = (int) config('drimify.max_attempts');
-        $backoff = config('drimify.backoff');
-        $baseTimeout = (int) config('drimify.timeout');
+        $maxAttempts = (int) config('webhook.max_attempts');
+        $backoff = config('webhook.backoff');
+        $baseTimeout = (int) config('webhook.timeout');
 
         $lastError = null;
         $lastStatus = null;
@@ -111,8 +111,8 @@ readonly class WebhookDispatcher
         try {
             $response = Http::timeout($timeout)
                 ->withHeaders([
-                    'X-Drimify-Timestamp' => (string) $timestamp,
-                    'X-Drimify-Signature' => $this->signer->sign($timestamp, $body),
+                    'X-Webhook-Timestamp' => (string) $timestamp,
+                    'X-Webhook-Signature' => $this->signer->sign($timestamp, $body),
                     'Content-Type' => 'application/json',
                     'Accept' => 'application/json',
                 ])

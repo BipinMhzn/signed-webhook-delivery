@@ -44,7 +44,7 @@ class GameEventFactory extends Factory
                     'prize' => $won ? $this->faker->randomElement(['10% discount code', 'Free shipping voucher', '50 loyalty points']) : '',
                 ],
             ],
-            'target_url' => 'https://digitaservice.com/crm/hooks/test',
+            'target_url' => 'https://example.com/hooks/test',
             'status' => EventStatus::Pending,
         ];
     }

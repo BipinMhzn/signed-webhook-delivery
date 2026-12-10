@@ -29,10 +29,10 @@ class WebhookDispatcherTest extends TestCase
 
         // No real sleeping in tests; delays are recorded instead.
         config([
-            'drimify.secret' => self::SECRET,
-            'drimify.timeout' => 5,
-            'drimify.max_attempts' => 4,
-            'drimify.backoff' => [1, 5, 25],
+            'webhook.secret' => self::SECRET,
+            'webhook.timeout' => 5,
+            'webhook.max_attempts' => 4,
+            'webhook.backoff' => [1, 5, 25],
         ]);
 
         $this->delays = [];
@@ -52,8 +52,8 @@ class WebhookDispatcherTest extends TestCase
         $this->assertNull($result->last_error);
 
         Http::assertSent(function ($request) use ($body) {
-            $timestamp = $request->header('X-Drimify-Timestamp')[0];
-            $signature = $request->header('X-Drimify-Signature')[0];
+            $timestamp = $request->header('X-Webhook-Timestamp')[0];
+            $signature = $request->header('X-Webhook-Signature')[0];
             $expectedSignature = (new WebhookSigner(self::SECRET))->sign((int) $timestamp, $body);
 
             return $request->url() === self::URL

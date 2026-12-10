@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 class WebhookSignerTest extends TestCase
 {
     /**
-     * Known-answer test using the vector from the Drimify brief: a
+     * Known-answer test using the vector from the task brief: a
      * fixed secret, timestamp and 256-byte body must produce exactly
      * the published signature.
      */

@@ -18,7 +18,7 @@ class SendGameEventsCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'drimify:send-events';
+    protected $signature = 'webhook:send-events';
 
     /** @var string */
     protected $description = 'Generate fake game events and deliver them as signed webhooks';
@@ -107,12 +107,12 @@ class SendGameEventsCommand extends Command
 
     /**
      * The client webhook URL. The normal hook scenario answers at the
-     * plain ID URL (.../crm/hooks/<id>); only the special scenarios
-     * append their suffix, e.g. .../crm/hooks/<id>/flaky.
+     * plain ID URL (.../hooks/<id>); only the special scenarios
+     * append their suffix, e.g. .../hooks/<id>/flaky.
      */
     private function targetUrlForScenario(string $userId, string $scenario): string
     {
-        $baseUrl = Config::get('drimify.base_url');
+        $baseUrl = Config::get('webhook.base_url');
         $hookUrl = "{$baseUrl}/{$userId}";
 
         if ($scenario === 'hook') {
@@ -123,16 +123,16 @@ class SendGameEventsCommand extends Command
     }
 
     /**
-     * Ask for the personal ID of the Drimify test endpoint and keep
+     * Ask for the personal ID of the test endpoint and keep
      * asking until the user enters one.
      */
     private function askForUserId(): string
     {
         while (true) {
-            $testId = trim((string) $this->ask('What is your Drimify user ID?'));
+            $testId = trim((string) $this->ask('What is your test endpoint ID?'));
 
             if ($testId === '') {
-                $this->error('Please enter the ID of your Drimify endpoint.');
+                $this->error('Please enter the ID of your test endpoint.');
 
                 continue;
             }
@@ -161,7 +161,7 @@ class SendGameEventsCommand extends Command
     }
 
     /**
-     * A fake "game.completed" payload in the shape Drimify sends.
+     * A fake "game.completed" payload in the shape of a game.completed webhook.
      *
      * @param  string  $eventId  Unique event ID, also used by the client for deduplication.
      * @return array{event_id: string, event_type: string, occurred_at: string, game: array{id: string, name: string}, player: array{id: string, opted_in: bool}, result: array{score: int, won: bool, prize: string}}

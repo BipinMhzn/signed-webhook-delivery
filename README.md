@@ -1,4 +1,4 @@
-# Drimify webhook sender
+# Signed webhook delivery
 
 The outbound half of a webhook system: when a player finishes a game, this app
 POSTs the result to the client's system as signed JSON — with retries, an
@@ -22,21 +22,22 @@ php artisan key:generate
 php artisan migrate
 ```
 
-Then set the signing secret in `.env`:
+Then set the signing secret and the receiving system's base URL in `.env`:
 
 ```sh
-DRIMIFY_WEBHOOK_SECRET=<shared secret>
+WEBHOOK_SECRET=<shared secret>
+WEBHOOK_BASE_URL=<base URL of the receiving system>
 ```
 
-The other Drimify variables are optional and have working defaults (see
-`config/drimify.php`); override them in `.env` only if needed:
+The other webhook variables are optional and have working defaults (see
+`config/webhook.php`); override them in `.env` only if needed:
 
 | Variable | Meaning | Default |
 | --- | --- | --- |
-| `DRIMIFY_WEBHOOK_BASE_URL` | Client hooks base | `https://digitaservice.com/crm/hooks` |
-| `DRIMIFY_WEBHOOK_TIMEOUT` | Seconds to wait for the client's answer on the first attempt | 5 |
-| `DRIMIFY_WEBHOOK_MAX_ATTEMPTS` | Total delivery attempts per event | 5 |
-| `DRIMIFY_WEBHOOK_BACKOFF` | Timeout growth per retry, in seconds: retry *n* waits base + value * n*-1 | `1,5,10` (→ 5s, 6s, 10s, 15s, 15s) |
+| `WEBHOOK_BASE_URL` | Client hooks base | `https://example.com/hooks` |
+| `WEBHOOK_TIMEOUT` | Seconds to wait for the client's answer on the first attempt | 5 |
+| `WEBHOOK_MAX_ATTEMPTS` | Total delivery attempts per event | 5 |
+| `WEBHOOK_BACKOFF` | Timeout growth per retry, in seconds: retry *n* waits base + value * n*-1 | `1,5,10` (→ 5s, 6s, 10s, 15s, 15s) |
 
 The database connection is PostgreSQL, and `.env.example` ships with local
 defaults — adjust them in `.env` if your Postgres setup differs:
@@ -46,18 +47,18 @@ defaults — adjust them in `.env` if your Postgres setup differs:
 | `DB_CONNECTION` | Database driver | `pgsql` |
 | `DB_HOST` | Database host | `127.0.0.1` |
 | `DB_PORT` | Database port | `5432` |
-| `DB_DATABASE` | Database name | `drimify_webhook` |
+| `DB_DATABASE` | Database name | `signed_webhook_delivery` |
 | `DB_USERNAME` | Database user | `root` |
 | `DB_PASSWORD` | Database password | *(empty)* |
 
 ## Usage
 
 ```sh
-php artisan drimify:send-events
+php artisan webhook:send-events
 ```
 
 Interactive: pick a test endpoint (hook / fail / slow / flaky), enter your
-Drimify user ID and how many events to send. The command generates fake
+test endpoint ID and how many events to send. The command generates fake
 `game.completed` events and delivers each one immediately:
 
 - **hook** — normal endpoint, answers 200; events deliver on the first attempt
@@ -70,7 +71,7 @@ Drimify user ID and how many events to send. The command generates fake
 ## How it works
 
 ```
-drimify:send-events
+webhook:send-events
    └── GameEvent::firstOrCreate(...)            persisted, unique event_id
         └── GameCompleted event dispatched       domain event
              └── DispatchGameWebhook listener
@@ -79,8 +80,8 @@ drimify:send-events
 ```
 
 **Signing.** Each attempt is signed with HMAC-SHA256 over
-`<timestamp>.<body>` and sent with `X-Drimify-Timestamp` and
-`X-Drimify-Signature: sha256=<hex digest>`. The body is encoded once and sent
+`<timestamp>.<body>` and sent with `X-Webhook-Timestamp` and
+`X-Webhook-Signature: sha256=<hex digest>`. The body is encoded once and sent
 byte-for-byte, so the signature always matches what is on the wire. A fresh
 timestamp is used per attempt, so a retried request still sits inside the
 receiver's 5-minute window. The signer has a known-answer unit test against

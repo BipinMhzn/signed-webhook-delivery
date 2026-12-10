@@ -1,10 +1,11 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "drimify/webhook",
+    "name": "bipinmhzn/signed-webhook-delivery",
     "type": "project",
-    "description": "The webhook task",
+    "description": "Signed webhook delivery with retries, duplicate protection and a delivery log",
     "keywords": [
-        "drimify"
+        "webhook",
+        "hmac"
     ],
     "license": "MIT",
     "require": {

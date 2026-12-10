@@ -16,7 +16,7 @@ class SendGameEventsCommandTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const BASE_URL = 'https://digitaservice.com/crm/hooks';
+    private const BASE_URL = 'https://example.com/hooks';
 
     private const TEST_ID = 'my-id';
 
@@ -25,10 +25,10 @@ class SendGameEventsCommandTest extends TestCase
         parent::setUp();
 
         config([
-            'drimify.secret' => 'test_secret_example',
-            'drimify.backoff' => [0, 0, 0],
-            'drimify.max_attempts' => 5,
-            'drimify.base_url' => self::BASE_URL,
+            'webhook.secret' => 'test_secret_example',
+            'webhook.backoff' => [0, 0, 0],
+            'webhook.max_attempts' => 5,
+            'webhook.base_url' => self::BASE_URL,
         ]);
     }
 
@@ -41,9 +41,9 @@ class SendGameEventsCommandTest extends TestCase
                 ->push(['ok' => true], 200),
         ]);
 
-        $this->artisan('drimify:send-events')
+        $this->artisan('webhook:send-events')
             ->expectsChoice('Which test endpoint should receive the events?', 'hook', SendGameEventsCommand::SCENARIOS)
-            ->expectsQuestion('What is your Drimify user ID?', self::TEST_ID)
+            ->expectsQuestion('What is your test endpoint ID?', self::TEST_ID)
             ->expectsQuestion('How many events should be sent?', '2')
             ->assertSuccessful();
 
@@ -71,9 +71,9 @@ class SendGameEventsCommandTest extends TestCase
             self::BASE_URL.'/'.self::TEST_ID.'/fail' => Http::response(['error' => 'unavailable'], 503),
         ]);
 
-        $this->artisan('drimify:send-events')
+        $this->artisan('webhook:send-events')
             ->expectsChoice('Which test endpoint should receive the events?', 'fail', SendGameEventsCommand::SCENARIOS)
-            ->expectsQuestion('What is your Drimify user ID?', self::TEST_ID)
+            ->expectsQuestion('What is your test endpoint ID?', self::TEST_ID)
             ->expectsQuestion('How many events should be sent?', '1')
             ->assertSuccessful();
 
@@ -92,9 +92,9 @@ class SendGameEventsCommandTest extends TestCase
                 ->push(['ok' => true], 200),
         ]);
 
-        $this->artisan('drimify:send-events')
+        $this->artisan('webhook:send-events')
             ->expectsChoice('Which test endpoint should receive the events?', 'flaky', SendGameEventsCommand::SCENARIOS)
-            ->expectsQuestion('What is your Drimify user ID?', self::TEST_ID)
+            ->expectsQuestion('What is your test endpoint ID?', self::TEST_ID)
             ->expectsQuestion('How many events should be sent?', '1')
             ->assertSuccessful();
 
@@ -116,9 +116,9 @@ class SendGameEventsCommandTest extends TestCase
         Str::createRandomStringsUsing(fn () => 'fixedid');
 
         try {
-            $this->artisan('drimify:send-events')
+            $this->artisan('webhook:send-events')
                 ->expectsChoice('Which test endpoint should receive the events?', 'hook', SendGameEventsCommand::SCENARIOS)
-                ->expectsQuestion('What is your Drimify user ID?', self::TEST_ID)
+                ->expectsQuestion('What is your test endpoint ID?', self::TEST_ID)
                 ->expectsQuestion('How many events should be sent?', '1')
                 ->assertSuccessful();
         } finally {
@@ -137,10 +137,10 @@ class SendGameEventsCommandTest extends TestCase
             self::BASE_URL.'/'.self::TEST_ID => Http::response(['ok' => true], 200),
         ]);
 
-        $this->artisan('drimify:send-events')
+        $this->artisan('webhook:send-events')
             ->expectsChoice('Which test endpoint should receive the events?', 'hook', SendGameEventsCommand::SCENARIOS)
-            ->expectsQuestion('What is your Drimify user ID?', '')
-            ->expectsQuestion('What is your Drimify user ID?', self::TEST_ID)
+            ->expectsQuestion('What is your test endpoint ID?', '')
+            ->expectsQuestion('What is your test endpoint ID?', self::TEST_ID)
             ->expectsQuestion('How many events should be sent?', 'abc')
             ->expectsQuestion('How many events should be sent?', '-2')
             ->expectsQuestion('How many events should be sent?', '1.5')

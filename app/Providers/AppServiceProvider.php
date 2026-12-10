@@ -13,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(WebhookSigner::class, function () {
-            return new WebhookSigner(config('drimify.secret'));
+            return new WebhookSigner(config('webhook.secret'));
         });
     }
 
